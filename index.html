@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Gerencial - Momentum Salud Renal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f4; --card:#ffffff; --text:#14241A; --text-soft:#5b6b60;
+    --marca:#f57d00; --marca-oscuro:#cf3400; --acento:#6900ce;
+    --bueno:#0A5C36; --atencion:#C9870C; --critico:#C23B3B;
+    --bueno-bg:#E7F3EC; --atencion-bg:#FBF1DE; --critico-bg:#FAE7E6; --neutro-bg:#EEF1EB;
+    --borde:#e3e7e3; --fila-hover:#e9eee8; --marca-glow:rgba(245,125,0,.22);
+  }
+  [data-theme="dark"]{
+    --bg:#140904; --card:#2a1710; --text:#FBF6F0; --text-soft:#d8c9ba;
+    --marca:#ffa352; --marca-oscuro:#ff8a4d; --acento:#c285ff;
+    --bueno:#5fe399; --atencion:#f5c04a; --critico:#ff8a85;
+    --bueno-bg:#163d28; --atencion-bg:#45350f; --critico-bg:#4a241f; --neutro-bg:#3a2619;
+    --borde:#5c4328; --fila-hover:#4d3520; --marca-glow:rgba(255,163,82,.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  body{font-family:'Baloo 2','Public Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); padding-bottom:60px;}
+  table,input,select,button{font-family:'Public Sans',system-ui,sans-serif;}
+
+  /* ---------- Login ---------- */
+  #loginView{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(135deg,var(--marca) 0%,var(--marca-oscuro) 100%);}
+  .login-card{background:var(--card); border-radius:18px; padding:32px 30px 26px; width:100%; max-width:390px; box-shadow:0 20px 50px rgba(0,0,0,.28);}
+  .login-card .logo{width:54px; height:54px; border-radius:50%; background:var(--marca); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:21px; margin:0 auto 12px;}
+  .login-card h1{font-size:21px; text-align:center; font-weight:800;}
+  .login-card .sub{font-size:11px; letter-spacing:.14em; text-align:center; color:var(--text-soft); font-weight:700; margin:2px 0 20px;}
+  .login-card label{display:block; font-size:12px; font-weight:700; color:var(--text-soft); margin:12px 0 5px;}
+  .login-card input{width:100%; padding:11px 13px; border:1.5px solid var(--borde); border-radius:10px; font-size:14px; background:var(--bg); color:var(--text);}
+  .login-card input:focus{outline:none; border-color:var(--marca); box-shadow:0 0 0 3px var(--marca-glow);}
+  .btn-main{width:100%; margin-top:18px; padding:12px; border:none; border-radius:10px; background:var(--marca); color:#fff; font-weight:800; font-size:14px; cursor:pointer;}
+  .btn-main:hover{background:var(--marca-oscuro);} .btn-main:disabled{opacity:.6; cursor:wait;}
+  .link-btn{background:none; border:none; color:var(--marca-oscuro); font-size:12px; font-weight:700; cursor:pointer; margin-top:12px; display:block; width:100%; text-align:center;}
+  .login-msg{font-size:12.5px; line-height:1.45; margin-top:12px; padding:9px 12px; border-radius:8px; display:none;}
+  .login-msg.err{display:block; background:var(--critico-bg); color:var(--critico);}
+  .login-msg.ok{display:block; background:var(--bueno-bg); color:var(--bueno);}
+  .login-foot{font-size:10.5px; color:var(--text-soft); text-align:center; margin-top:16px;}
+
+  /* ---------- Encabezado ---------- */
+  header.top{background:linear-gradient(135deg,var(--marca) 0%,var(--marca-oscuro) 100%); color:#fff; padding:14px 26px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(0,0,0,.15);}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .logo{width:42px; height:42px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; color:var(--marca-oscuro);}
+  .brand h1{font-size:18px; font-weight:800; line-height:1.15;}
+  .brand span{font-size:10.5px; letter-spacing:.12em; opacity:.9; font-weight:600;}
+  .filtros{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .filtros select{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; border-radius:8px; padding:6px 9px; font-size:12.5px; font-weight:600; cursor:pointer; max-width:170px;}
+  .filtros select option{color:#111;}
+  .hbtn{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); color:#fff; border-radius:8px; padding:6px 11px; cursor:pointer; font-size:12px; font-weight:700;}
+  .hbtn.round{border-radius:50%; width:34px; height:34px; padding:0; font-size:15px;}
+  .hbtn:hover{background:rgba(255,255,255,.3);}
+  .userchip{font-size:11.5px; font-weight:600; opacity:.95; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+  main{max-width:1360px; margin:0 auto; padding:24px 20px;}
+  .section-title{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--text-soft); margin:30px 0 13px; padding-bottom:7px; background:linear-gradient(90deg,var(--marca),transparent 55%); background-size:100% 2px; background-repeat:no-repeat; background-position:bottom left;}
+  .section-title:first-of-type{margin-top:0;}
+  #aviso{font-size:13.5px; line-height:1.55; background:var(--neutro-bg); border-left:5px solid var(--text-soft); padding:11px 16px; border-radius:10px; margin-bottom:18px;}
+  #aviso.bien{background:var(--bueno-bg); border-left-color:var(--bueno);}
+  #aviso.critico{background:var(--critico-bg); border-left-color:var(--critico);}
+  #aviso.atencion{background:var(--atencion-bg); border-left-color:var(--atencion);}
+
+  /* ---------- Tarjetas ---------- */
+  .kpi8{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media(max-width:1100px){.kpi8{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:620px){.kpi8{grid-template-columns:1fr;} header.top{padding:12px 14px;}}
+  .tile{background:var(--card); border:1px solid var(--borde); border-radius:13px; padding:15px 16px 13px; display:flex; flex-direction:column; min-height:176px;}
+  .tile h4{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); font-weight:700; margin-bottom:6px;}
+  .tile .cifra{font-size:24px; font-weight:800;}
+  .tile .var{font-size:12.5px; font-weight:700; margin-top:3px;}
+  .tile .var.bien{color:var(--bueno);} .tile .var.atencion{color:var(--atencion);} .tile .var.critico{color:var(--critico);} .tile .var.sindato{color:var(--text-soft);}
+  .tile .var2{font-size:11.5px; color:var(--text-soft); margin-top:2px; font-weight:600;}
+  .tile .badge{margin-top:8px;}
+  .tile .porque{font-size:11.5px; color:var(--text-soft); margin-top:auto; padding-top:7px; border-top:1px dashed var(--borde); line-height:1.4;}
+  .badge{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; width:fit-content;}
+  .badge .dot{width:7px; height:7px; border-radius:50%;}
+  .badge.bien{background:var(--bueno-bg); color:var(--bueno);} .badge.bien .dot{background:var(--bueno);}
+  .badge.atencion{background:var(--atencion-bg); color:var(--atencion);} .badge.atencion .dot{background:var(--atencion);}
+  .badge.critico{background:var(--critico-bg); color:var(--critico);} .badge.critico .dot{background:var(--critico);}
+  .badge.sindato{background:var(--neutro-bg); color:var(--text-soft);} .badge.sindato .dot{background:var(--text-soft);}
+
+  .panel{background:var(--card); border:1px solid var(--borde); border-radius:13px; padding:16px 18px;}
+  .panel h3{font-size:13.5px; font-weight:800; margin-bottom:2px;}
+  .panel .sub{font-size:11.5px; color:var(--text-soft); margin-bottom:10px; font-family:'Public Sans',system-ui,sans-serif;}
+  .ctl{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0 4px;}
+  .ctl select{background:var(--card); color:var(--text); border:1.5px solid var(--borde); border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600;}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:11px; color:var(--text-soft); margin:4px 0 0;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{display:inline-block; width:18px; height:0; border-top:3px solid var(--marca);}
+  .legend i.pl{border-top:2.4px dashed var(--acento);} .legend i.aa{border-top:2.4px dotted var(--text-soft);}
+  svg.chart{width:100%; height:auto; display:block;}
+  svg.chart text{font-family:'Public Sans',system-ui,sans-serif; fill:var(--text-soft); font-size:10.5px;}
+
+  .tbl-wrap{overflow:auto; max-height:640px; border:1px solid var(--borde); border-radius:10px;}
+  table.t{width:100%; border-collapse:separate; border-spacing:0; font-size:12px;}
+  table.t thead th{position:sticky; top:0; background:var(--card); z-index:3; padding:8px 10px; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--text-soft); border-bottom:1px solid var(--borde); text-align:right; cursor:pointer; user-select:none; white-space:nowrap;}
+  table.t thead th:first-child, table.t thead th:nth-child(2){text-align:left;}
+  table.t thead th:hover{color:var(--marca);}
+  table.t td{padding:7px 10px; text-align:right; border-bottom:1px solid var(--borde); white-space:nowrap;}
+  table.t td:first-child, table.t td:nth-child(2){text-align:left;}
+  table.t td:first-child{font-weight:700; position:sticky; left:0; background:var(--card);}
+  table.t tr:hover td{background:var(--fila-hover);} table.t tr:hover td:first-child{background:var(--fila-hover);}
+  table.t tr.tot td{font-weight:800; border-top:2px solid var(--borde); background:var(--neutro-bg);}
+  .c-bien{color:var(--bueno); font-weight:700;} .c-atencion{color:var(--atencion); font-weight:700;} .c-critico{color:var(--critico); font-weight:700;} .c-soft{color:var(--text-soft);}
+  .foot{font-size:11px; color:var(--text-soft); margin-top:26px; line-height:1.6; font-family:'Public Sans',system-ui,sans-serif;}
+  #loading{padding:60px 20px; text-align:center; color:var(--text-soft); font-size:14px;}
+  .spin{display:inline-block; width:18px; height:18px; border:3px solid var(--borde); border-top-color:var(--marca); border-radius:50%; animation:sp .8s linear infinite; vertical-align:middle; margin-right:8px;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .errbox{max-width:680px; margin:50px auto; background:var(--card); border:1px solid var(--borde); border-left:6px solid var(--critico); border-radius:12px; padding:20px 22px; font-size:14px; line-height:1.6;}
+  .errbox h3{margin-bottom:8px;} .errbox code{background:var(--neutro-bg); padding:1px 6px; border-radius:5px; font-size:12.5px;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:300; padding:20px;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="logo">MSR</div>
+    <h1>Panel Gerencial</h1>
+    <div class="sub">MOMENTUM SALUD RENAL</div>
+    <label for="liEmail">Correo</label>
+    <input id="liEmail" type="email" autocomplete="username" required placeholder="nombre@empresa.com">
+    <label for="liPass">Contraseña</label>
+    <input id="liPass" type="password" autocomplete="current-password" required>
+    <button class="btn-main" id="liBtn" type="submit">Ingresar</button>
+    <button class="link-btn" id="liForgot" type="button">¿Olvidaste tu contraseña?</button>
+    <div class="login-msg" id="liMsg"></div>
+    <div class="login-foot">Acceso restringido. Verás únicamente las regiones asignadas a tu usuario.</div>
+  </form>
+</div>
+
+<!-- ============ NUEVA CONTRASEÑA ============ -->
+<div id="pwView" class="modal-bg" hidden>
+  <form class="login-card" id="pwForm">
+    <h1 style="font-size:18px">Cambiar contraseña</h1>
+    <label for="pw1">Nueva contraseña (mínimo 8 caracteres)</label>
+    <input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="pw2">Repite la contraseña</label>
+    <input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn-main" id="pwBtn" type="submit">Guardar contraseña</button>
+    <button class="link-btn" id="pwCancel" type="button">Cancelar</button>
+    <div class="login-msg" id="pwMsg"></div>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView" hidden>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">MSR</div>
+      <div><h1>Panel Gerencial</h1><span>MOMENTUM SALUD RENAL</span></div>
+    </div>
+    <div class="filtros" id="filtros" hidden>
+      <select id="fReg" title="Región"></select>
+      <select id="fSede" title="Sede"></select>
+      <select id="fMes" title="Mes de corte"></select>
+      <select id="fModo" title="Vista">
+        <option value="acum">Acumulado del año</option>
+        <option value="mes">Solo el mes</option>
+      </select>
+      <button class="hbtn round" id="themeBtn" title="Tema claro/oscuro">🌙</button>
+    </div>
+    <div class="filtros">
+      <span class="userchip" id="userChip"></span>
+      <button class="hbtn" id="chgPw" title="Cambiar contraseña">Contraseña</button>
+      <button class="hbtn" id="logoutBtn">Salir</button>
+    </div>
+  </header>
+  <main id="main"><div id="loading"><span class="spin"></span>Cargando datos…</div></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* =====================================================================
+   Configuración. La clave "publishable" es pública por diseño: los datos
+   los protege la seguridad por filas (RLS) de Supabase, no esta clave.
+   NUNCA pegar aquí la clave service_role ni contraseñas.
+   ===================================================================== */
+const SUPABASE_URL = 'https://gcdbynapdjmmbjewuxfz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_0qOnum8xlFil0y_Lq_6fOA_k3srXVIy';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { db: { schema: 'nefrologia' } });
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESC  = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+/* ---------- Formato: siempre millones de pesos, "$NM" ---------- */
+function fM(v){
+  if (v == null || isNaN(v)) return '—';
+  const m = v / 1e6, a = Math.abs(m);
+  const t = a.toLocaleString('es-CO', {minimumFractionDigits: a < 100 ? 1 : 0, maximumFractionDigits: a < 100 ? 1 : 0});
+  return (m < 0 ? '-' : '') + '$' + t + 'M';
+}
+function fP(v, signo){
+  if (v == null || !isFinite(v)) return '—';
+  const t = Math.abs(v).toLocaleString('es-CO', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
+  return (signo ? (v > 0 ? '+' : v < 0 ? '-' : '') : (v < 0 ? '-' : '')) + t;
+}
+const fN = v => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('es-CO');
+const varPct = (real, ref) => (ref == null || ref === 0 || !isFinite(ref)) ? null : (real - ref) / Math.abs(ref) * 100;
+
+/* ---------- Semáforo (estándar: ingresos y utilidad ↑ mejor; costos ↓ mejor) ----------
+   Umbrales de alerta amarilla = criterio provisional, se avisa en pantalla. */
+function stMas(real, ref){              // ingresos, utilidad, pacientes: más es mejor
+  if (ref == null) return 'sindato';
+  if (ref <= 0) return real >= ref ? 'bien' : 'critico';
+  const r = real / ref;
+  return r >= 1 ? 'bien' : r >= 0.97 ? 'atencion' : 'critico';
+}
+function stMenos(real, ref){            // costos y gastos: menos es mejor
+  if (ref == null) return 'sindato';
+  return real <= ref ? 'bien' : 'critico';
+}
+function stMenosAA(real, ref){          // costo por paciente vs año anterior
+  if (ref == null || ref <= 0) return 'sindato';
+  const r = real / ref;
+  return r <= 1 ? 'bien' : r <= 1.03 ? 'atencion' : 'critico';
+}
+const STTXT = {bien:'Bien', atencion:'Atención', critico:'Crítico', sindato:'Sin dato'};
+const badge = s => `<span class="badge ${s}"><span class="dot"></span>${STTXT[s]}</span>`;
+
+/* ---------- Estado ---------- */
+let D = null;                           // {pyg, pac, cpp}
+const S = { reg:'', sede:'', mes:0, modo:'acum', metric:'ingresos_oper', sortK:'ing', sortD:-1 };
+let ANIO = 2026, LASTM = 1, SEDE_REG = {};
+
+/* ---------- Pantallas ---------- */
+function show(v){ ['loginView','appView'].forEach(x => $(x).hidden = x !== v); }
+function setMsg(el, kind, txt){ el.className = 'login-msg ' + (kind || ''); el.textContent = txt || ''; }
+
+/* ---------- Errores legibles ---------- */
+function explicar(err){
+  const m = (err && (err.message || err.details || err.hint)) || String(err);
+  const c = err && err.code;
+  if (c === 'PGRST106' || /invalid schema|schema must be one of/i.test(m))
+    return {t:'El esquema "nefrologia" aún no está expuesto en la API',
+      h:'En Supabase ve a <b>Project Settings → Data API → Exposed schemas</b>, agrega <code>nefrologia</code> y guarda. Luego recarga esta página.'};
+  if (c === '42501' || /permission denied/i.test(m))
+    return {t:'Tu usuario no tiene permiso de lectura sobre las vistas',
+      h:'Avisa al administrador para que revise los permisos (GRANT SELECT para el rol <code>authenticated</code>).'};
+  if (c === '57014' || /statement timeout|canceling statement/i.test(m))
+    return {t:'La consulta tardó demasiado y Supabase la cortó (límite de 8 s)',
+      h:'Avisa al administrador: hay que optimizar las reglas de seguridad por filas. Detalle: ' + esc(m)};
+  if (/jwt|expired|not authenticated/i.test(m))
+    return {t:'Tu sesión venció', h:'Cierra sesión y vuelve a ingresar.'};
+  return {t:'No se pudieron cargar los datos', h: esc(m)};
+}
+function pintarError(err){
+  const e = explicar(err);
+  $('main').innerHTML = `<div class="errbox"><h3>${esc(e.t)}</h3><p>${e.h}</p></div>`;
+  $('filtros').hidden = true;
+}
+
+/* ---------- Lectura paginada (la API entrega máx. 1.000 filas por pedido) ---------- */
+async function leer(tabla, cols, orden){
+  const out = []; const PG = 1000;
+  for (let from = 0; ; from += PG){
+    let q = sb.from(tabla).select(cols);
+    orden.forEach(o => q = q.order(o));
+    const { data, error } = await q.range(from, from + PG - 1);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < PG) break;
+  }
+  return out;
+}
+
+const PYG_COLS = 'mes,anio,sede,region,ingresos_oper,costo_d,costo_ind,gasto_admin,u_bruta,u_operativa,utilidad_gerencial,ingresos_oper_ppto,costo_d_ppto,costo_ind_ppto,gasto_admin_ppto,u_bruta_ppto,u_operativa_ppto,utilidad_gerencial_ppto,ingresos_oper_a_a,utilidad_gerencial_a_a';
+const F = ['ingresos_oper','ingresos_oper_ppto','ingresos_oper_a_a','costo_d','costo_d_ppto','costo_ind','costo_ind_ppto','gasto_admin','gasto_admin_ppto','u_bruta','u_bruta_ppto','u_operativa','u_operativa_ppto','utilidad_gerencial','utilidad_gerencial_ppto','utilidad_gerencial_a_a'];
+
+async function cargarDatos(){
+  const [pyg, pac, cpp] = await Promise.all([
+    leer('vw_pyg_comparativo', PYG_COLS, ['mes','sede']),
+    leer('vw_pacientes_mensual', 'mes,sede,categoria_paciente,pacientes', ['mes','sede','categoria_paciente']),
+    leer('vw_costo_por_paciente', 'mes,sede,costos_t,total_pacientes', ['mes','sede'])
+  ]);
+  pyg.forEach(r => { r.y = +String(r.mes).slice(0,4); r.m = +String(r.mes).slice(5,7); F.forEach(f => r[f] = +r[f] || 0); });
+  pac.forEach(r => { r.y = +String(r.mes).slice(0,4); r.m = +String(r.mes).slice(5,7); r.pacientes = +r.pacientes || 0; });
+  cpp.forEach(r => { r.y = +String(r.mes).slice(0,4); r.m = +String(r.mes).slice(5,7); r.costos_t = +r.costos_t || 0; r.total_pacientes = +r.total_pacientes || 0; });
+  return { pyg, pac, cpp };
+}
+
+/* ---------- Filtros y agregaciones ---------- */
+const inPer = m => S.modo === 'mes' ? m === S.mes : m <= S.mes;
+const sedeOk = sede => (!S.sede || sede === S.sede) && (!S.reg || SEDE_REG[sede] === S.reg);
+const sumF = rows => { const o = {}; F.forEach(f => o[f] = 0); rows.forEach(r => F.forEach(f => o[f] += r[f])); return o; };
+const pygSel = (y, filtroMes) => D.pyg.filter(r => r.y === y && sedeOk(r.sede) && (filtroMes ? inPer(r.m) : true));
+
+function pacMes(y){                      // total de pacientes por mes (1..12) del alcance elegido
+  const a = Array(13).fill(0);
+  D.pac.forEach(r => { if (r.y === y && sedeOk(r.sede)) a[r.m] += r.pacientes; });
+  return a;
+}
+function promPeriodo(arr){               // promedio mensual en el periodo (o valor del mes)
+  if (S.modo === 'mes') return arr[S.mes];
+  let s = 0, n = 0; for (let m = 1; m <= S.mes; m++){ if (arr[m] > 0){ s += arr[m]; n++; } }
+  return n ? s / n : 0;
+}
+function cppPeriodo(y){
+  let c = 0, p = 0;
+  D.cpp.forEach(r => { if (r.y === y && sedeOk(r.sede) && inPer(r.m)){ c += r.costos_t; p += r.total_pacientes; } });
+  return p > 0 ? c / p : null;
+}
+
+/* ---------- Render principal ---------- */
+function llenarFiltros(){
+  const regs = [...new Set(D.pyg.map(r => r.region))].filter(Boolean).sort();
+  $('fReg').innerHTML = `<option value="">${regs.length > 1 ? 'Todas las regiones' : esc(regs[0] || 'Región')}</option>` + (regs.length > 1 ? regs.map(r => `<option>${esc(r)}</option>`).join('') : '');
+  $('fReg').disabled = regs.length <= 1;
+  llenarSedes();
+  $('fMes').innerHTML = Array.from({length: LASTM}, (_, i) => `<option value="${i+1}">${MESES[i+1]} ${ANIO}</option>`).join('');
+  $('fMes').value = LASTM; S.mes = LASTM;
+  $('filtros').hidden = false;
+}
+function llenarSedes(){
+  const sedes = [...new Set(D.pyg.filter(r => !S.reg || r.region === S.reg).map(r => r.sede))].sort((a,b) => a.localeCompare(b, 'es'));
+  $('fSede').innerHTML = '<option value="">Todas las sedes</option>' + sedes.map(s => `<option>${esc(s)}</option>`).join('');
+  $('fSede').value = ''; S.sede = '';
+}
+
+function tile(titulo, cifra, l1, st1, l2, porque){
+  return `<div class="tile"><h4>${esc(titulo)}</h4><div class="cifra">${cifra}</div>
+    <div class="var ${st1}">${l1}</div><div class="var2">${l2 || ''}</div>${badge(st1)}
+    <div class="porque">${porque}</div></div>`;
+}
+const flecha = (v, st) => v == null ? '—' : `${v > 0 ? '▲' : v < 0 ? '▼' : '='} ${fP(v, true)}`;
+
+function render(){
+  const cur = sumF(pygSel(ANIO, true));
+  const per = S.modo === 'mes' ? MESES[S.mes] + ' ' + ANIO : 'Ene–' + MESC[S.mes] + ' ' + ANIO;
+  const alc = S.sede || S.reg || 'Todas las sedes';
+  const aa = sumF(pygSel(ANIO - 1, true));      // año anterior (solo respaldo para costos)
+  const pc = pacMes(ANIO), pa = pacMes(ANIO - 1);
+  const pacR = promPeriodo(pc), pacA = promPeriodo(pa);
+  const cppR = cppPeriodo(ANIO), cppA = cppPeriodo(ANIO - 1);
+  const mgR = cur.ingresos_oper ? cur.utilidad_gerencial / cur.ingresos_oper * 100 : null;
+  const mgP = cur.ingresos_oper_ppto ? cur.utilidad_gerencial_ppto / cur.ingresos_oper_ppto * 100 : null;
+
+  const vI = varPct(cur.ingresos_oper, cur.ingresos_oper_ppto), vIa = varPct(cur.ingresos_oper, cur.ingresos_oper_a_a);
+  const vCD = varPct(cur.costo_d, cur.costo_d_ppto), vCI = varPct(cur.costo_ind, cur.costo_ind_ppto), vGA = varPct(cur.gasto_admin, cur.gasto_admin_ppto);
+  const vU = varPct(cur.utilidad_gerencial, cur.utilidad_gerencial_ppto), vUa = varPct(cur.utilidad_gerencial, cur.utilidad_gerencial_a_a);
+  const vPa = varPct(pacR, pacA), vCp = varPct(cppR, cppA);
+  const stI = stMas(cur.ingresos_oper, cur.ingresos_oper_ppto), stCD = stMenos(cur.costo_d, cur.costo_d_ppto),
+        stCI = stMenos(cur.costo_ind, cur.costo_ind_ppto), stGA = stMenos(cur.gasto_admin, cur.gasto_admin_ppto),
+        stU = stMas(cur.utilidad_gerencial, cur.utilidad_gerencial_ppto),
+        stMg = mgR == null || mgP == null ? 'sindato' : (mgR >= mgP ? 'bien' : mgR >= mgP - 1 ? 'atencion' : 'critico'),
+        stPa = pacA > 0 ? stMas(pacR, pacA) : 'sindato', stCp = stMenosAA(cppR, cppA);
+  const dif = (a, b) => fM(a - b);
+
+  const tiles = [
+    tile('Ingresos operacionales', fM(cur.ingresos_oper), `${flecha(vI)} vs presupuesto`, stI, `Ppto ${fM(cur.ingresos_oper_ppto)} · AA ${fM(cur.ingresos_oper_a_a)} (${fP(vIa, true)})`,
+      `Brecha vs ppto: ${dif(cur.ingresos_oper, cur.ingresos_oper_ppto)}. Vs año anterior: ${dif(cur.ingresos_oper, cur.ingresos_oper_a_a)}.`),
+    tile('Costo directo', fM(cur.costo_d), `${flecha(vCD)} vs presupuesto`, stCD, `Ppto ${fM(cur.costo_d_ppto)} · ${fP(cur.ingresos_oper ? cur.costo_d / cur.ingresos_oper * 100 : null)} de los ingresos`,
+      `Exceso (+) o ahorro (−) vs ppto: ${dif(cur.costo_d, cur.costo_d_ppto)}.`),
+    tile('Costo indirecto', fM(cur.costo_ind), `${flecha(vCI)} vs presupuesto`, stCI, `Ppto ${fM(cur.costo_ind_ppto)}`,
+      `Exceso (+) o ahorro (−) vs ppto: ${dif(cur.costo_ind, cur.costo_ind_ppto)}.`),
+    tile('Gastos de administración', fM(cur.gasto_admin), `${flecha(vGA)} vs presupuesto`, stGA, `Ppto ${fM(cur.gasto_admin_ppto)} · ${fP(cur.ingresos_oper ? cur.gasto_admin / cur.ingresos_oper * 100 : null)} de los ingresos`,
+      `Exceso (+) o ahorro (−) vs ppto: ${dif(cur.gasto_admin, cur.gasto_admin_ppto)}.`),
+    tile('Utilidad gerencial', fM(cur.utilidad_gerencial), `${flecha(vU)} vs presupuesto`, stU, `Ppto ${fM(cur.utilidad_gerencial_ppto)} · AA ${fM(cur.utilidad_gerencial_a_a)} (${fP(vUa, true)})`,
+      `Brecha vs ppto: ${dif(cur.utilidad_gerencial, cur.utilidad_gerencial_ppto)}. Vs año anterior: ${dif(cur.utilidad_gerencial, cur.utilidad_gerencial_a_a)}.`),
+    tile('Margen de utilidad gerencial', fP(mgR), mgR == null || mgP == null ? '—' : `${mgR >= mgP ? '▲' : '▼'} ${(mgR - mgP).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})} pts vs ppto`, stMg, `Ppto ${fP(mgP)}`,
+      'Utilidad gerencial sobre ingresos operacionales.'),
+    tile(S.modo === 'mes' ? 'Pacientes del mes' : 'Pacientes (promedio mensual)', fN(pacR), `${flecha(vPa)} vs año anterior`, stPa, `AA ${fN(pacA)}`,
+      'Suma de pacientes de todos los programas del alcance elegido.'),
+    tile('Costo por paciente', fM(cppR), `${flecha(vCp)} vs año anterior`, stCp, `AA ${fM(cppA)}`,
+      'Costos totales ÷ pacientes (por paciente-mes).')
+  ].join('');
+
+  const regs = [...new Set(D.pyg.map(r => r.region))].filter(Boolean).sort();
+  const avisoTxt = regs.length >= 7 ? 'Acceso a <b>todas las regiones</b>.' : `Acceso a: <b>${regs.map(esc).join(', ')}</b>.`;
+
+  $('main').innerHTML = `
+    <div id="aviso" class="bien">${avisoTxt} Mostrando <b>${esc(alc)}</b> · <b>${esc(per)}</b>. Cifras en millones de pesos.</div>
+    <div class="section-title">Indicadores clave</div>
+    <div class="kpi8">${tiles}</div>
+    <div class="section-title">Evolución mensual</div>
+    <div class="panel">
+      <h3 id="chTitle"></h3><div class="sub">Real vs presupuesto vs año anterior · ${esc(alc)}</div>
+      <div class="ctl"><select id="chMetric">
+        <option value="ingresos_oper">Ingresos operacionales</option>
+        <option value="costo_d">Costo directo</option>
+        <option value="gasto_admin">Gastos de administración</option>
+        <option value="utilidad_gerencial">Utilidad gerencial</option>
+        <option value="pacientes">Pacientes</option></select></div>
+      <div id="chart"></div>
+      <div class="legend"><span><i></i>Real ${ANIO}</span><span><i class="pl"></i>Presupuesto</span><span><i class="aa"></i>Año anterior</span></div>
+    </div>
+    <div class="section-title">Resultado por sede</div>
+    <div class="panel"><div class="sub">Clic en un encabezado para ordenar. Verde = cumple, ámbar = alerta temprana, rojo = fuera de presupuesto.</div>
+      <div class="tbl-wrap" id="tblSede"></div></div>
+    <div class="section-title">Pacientes por programa</div>
+    <div class="panel"><div class="sub">${S.modo === 'mes' ? 'Pacientes del mes' : 'Promedio mensual'} vs año anterior.</div>
+      <div class="tbl-wrap" id="tblPac"></div></div>
+    <div class="foot">Fuente: Supabase (vw_pyg_comparativo, vw_pacientes_mensual, vw_costo_por_paciente), consultado en vivo con tu usuario: cada persona ve solo las regiones autorizadas.<br>
+    Semáforo: ingresos y utilidad verde si cumplen el presupuesto, ámbar si llegan al 97–100 %, rojo por debajo; costos y gastos verde si el real es menor o igual al presupuesto, rojo si lo supera.
+    Umbrales de pacientes y costo por paciente vs año anterior (97 % / +3 %) son un criterio provisional.</div>`;
+  $('chMetric').value = S.metric;
+  $('chMetric').onchange = e => { S.metric = e.target.value; dibujar(); };
+  dibujar(); tablaSede(); tablaPac();
+}
+
+/* ---------- Gráfico ---------- */
+function dibujar(){
+  const met = S.metric, nombres = {ingresos_oper:'Ingresos operacionales', costo_d:'Costo directo', gasto_admin:'Gastos de administración', utilidad_gerencial:'Utilidad gerencial', pacientes:'Pacientes'};
+  $('chTitle').textContent = nombres[met] + ' por mes';
+  const real = Array(13).fill(null), ppto = Array(13).fill(null), aa = Array(13).fill(null);
+  if (met === 'pacientes'){
+    const a = pacMes(ANIO), b = pacMes(ANIO - 1);
+    for (let m = 1; m <= 12; m++){ if (m <= LASTM + 1 && a[m] > 0 && m <= LASTM) real[m] = a[m]; if (b[m] > 0) aa[m] = b[m]; }
+  } else {
+    const rowsY = pygSel(ANIO, false);
+    const kp = met + '_ppto', ka = met + '_a_a';
+    for (let m = 1; m <= 12; m++){
+      const rr = rowsY.filter(r => r.m === m);
+      if (!rr.length) continue;
+      if (m <= LASTM) real[m] = rr.reduce((s, r) => s + r[met], 0);
+      if (F.includes(kp)) ppto[m] = rr.reduce((s, r) => s + r[kp], 0);
+      if (F.includes(ka)) aa[m] = rr.reduce((s, r) => s + r[ka], 0);
+    }
+  }
+  const esPac = met === 'pacientes', fv = v => esPac ? fN(v) : fM(v);
+  const vals = [...real, ...ppto, ...aa].filter(v => v != null);
+  if (!vals.length){ $('chart').innerHTML = '<div class="sub">Sin datos para este alcance.</div>'; return; }
+  let lo = Math.min(0, ...vals), hi = Math.max(...vals); if (hi === lo) hi = lo + 1;
+  const W = 820, H = 280, L = 62, R = 14, T = 14, B = 30, xw = (W - L - R) / 11;
+  const X = m => L + (m - 1) * xw, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let g = '';
+  for (let i = 0; i <= 4; i++){
+    const v = lo + (hi - lo) * i / 4, y = Y(v);
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="var(--borde)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${esPac ? fN(v) : fM(v).replace('.0M','M')}</text>`;
+  }
+  for (let m = 1; m <= 12; m++) g += `<text x="${X(m)}" y="${H - 9}" text-anchor="middle" ${m === S.mes ? 'style="font-weight:800;fill:var(--marca)"' : ''}>${MESC[m]}</text>`;
+  const linea = (arr, color, dash, nom) => {
+    let d = '', pts = '';
+    arr.forEach((v, m) => { if (m && v != null){ d += (d ? 'L' : 'M') + X(m) + ' ' + Y(v); pts += `<circle cx="${X(m)}" cy="${Y(v)}" r="3.4" fill="${color}"><title>${nom} · ${MESES[m]}: ${fv(v)}</title></circle>`; } });
+    return d ? `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" ${dash ? `stroke-dasharray="${dash}"` : ''}/>${pts}` : '';
+  };
+  g += linea(aa, 'var(--text-soft)', '2 5', 'Año anterior') + linea(ppto, 'var(--acento)', '7 5', 'Presupuesto') + linea(real, 'var(--marca)', '', 'Real');
+  $('chart').innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${nombres[met]}">${g}</svg>`;
+}
+
+/* ---------- Tabla por sede ---------- */
+function tablaSede(){
+  const sedes = [...new Set(pygSel(ANIO, true).map(r => r.sede))];
+  const pacS = {}; D.pac.forEach(r => { if (r.y === ANIO && sedeOk(r.sede) && inPer(r.m)){ (pacS[r.sede] = pacS[r.sede] || {})[r.m] = (pacS[r.sede][r.m] || 0) + r.pacientes; } });
+  const filas = sedes.map(s => {
+    const c = sumF(D.pyg.filter(r => r.y === ANIO && r.sede === s && inPer(r.m)));
+    const pm = pacS[s] ? Object.values(pacS[s]) : [];
+    const pacP = S.modo === 'mes' ? (pacS[s] ? pacS[s][S.mes] || 0 : 0) : (pm.length ? pm.reduce((a, b) => a + b, 0) / pm.length : 0);
+    return { sede:s, reg:SEDE_REG[s], c, ing:c.ingresos_oper, vp:varPct(c.ingresos_oper, c.ingresos_oper_ppto), va:varPct(c.ingresos_oper, c.ingresos_oper_a_a),
+      cd:c.costo_d, vcd:varPct(c.costo_d, c.costo_d_ppto), ug:c.utilidad_gerencial, vug:varPct(c.utilidad_gerencial, c.utilidad_gerencial_ppto),
+      mg:c.ingresos_oper ? c.utilidad_gerencial / c.ingresos_oper * 100 : null, pac:pacP };
+  });
+  const k = S.sortK, d = S.sortD;
+  filas.sort((a, b) => k === 'sede' || k === 'reg' ? d * String(a[k]).localeCompare(String(b[k]), 'es') * -1 : d * ((a[k] ?? -Infinity) - (b[k] ?? -Infinity)));
+  const T = sumF(pygSel(ANIO, true)), pT = promPeriodo(pacMes(ANIO));
+  const cel = (v, st) => `<td class="c-${st}">${fP(v, true)}</td>`;
+  const th = (key, txt) => `<th data-k="${key}">${txt}${S.sortK === key ? (S.sortD < 0 ? ' ▼' : ' ▲') : ''}</th>`;
+  $('tblSede').innerHTML = `<table class="t"><thead><tr>
+    ${th('sede','Sede')}${th('reg','Región')}${th('ing','Ingresos')}${th('vp','vs ppto')}${th('va','vs AA')}${th('cd','Costo directo')}${th('vcd','vs ppto')}${th('ug','Utilidad gerencial')}${th('vug','vs ppto')}${th('mg','Margen')}${th('pac','Pacientes')}</tr></thead><tbody>` +
+    filas.map(f => `<tr><td>${esc(f.sede)}</td><td class="c-soft">${esc(f.reg)}</td><td>${fM(f.ing)}</td>${cel(f.vp, stMas(f.c.ingresos_oper, f.c.ingresos_oper_ppto))}${cel(f.va, f.va == null ? 'sindato' : f.va >= 0 ? 'bien' : 'critico')}
+      <td>${fM(f.cd)}</td>${cel(f.vcd, stMenos(f.c.costo_d, f.c.costo_d_ppto))}<td>${fM(f.ug)}</td>${cel(f.vug, stMas(f.c.utilidad_gerencial, f.c.utilidad_gerencial_ppto))}<td>${fP(f.mg)}</td><td>${fN(f.pac)}</td></tr>`).join('') +
+    `<tr class="tot"><td>Total</td><td></td><td>${fM(T.ingresos_oper)}</td><td class="c-${stMas(T.ingresos_oper, T.ingresos_oper_ppto)}">${fP(varPct(T.ingresos_oper, T.ingresos_oper_ppto), true)}</td><td>${fP(varPct(T.ingresos_oper, T.ingresos_oper_a_a), true)}</td>
+      <td>${fM(T.costo_d)}</td><td class="c-${stMenos(T.costo_d, T.costo_d_ppto)}">${fP(varPct(T.costo_d, T.costo_d_ppto), true)}</td><td>${fM(T.utilidad_gerencial)}</td><td class="c-${stMas(T.utilidad_gerencial, T.utilidad_gerencial_ppto)}">${fP(varPct(T.utilidad_gerencial, T.utilidad_gerencial_ppto), true)}</td>
+      <td>${fP(T.ingresos_oper ? T.utilidad_gerencial / T.ingresos_oper * 100 : null)}</td><td>${fN(pT)}</td></tr></tbody></table>`;
+  $('tblSede').querySelectorAll('th').forEach(h => h.onclick = () => { const kk = h.dataset.k; if (S.sortK === kk) S.sortD *= -1; else { S.sortK = kk; S.sortD = -1; } tablaSede(); });
+}
+
+/* ---------- Pacientes por programa ---------- */
+function tablaPac(){
+  const cats = {};
+  D.pac.forEach(r => {
+    if (!sedeOk(r.sede) || !(r.y === ANIO || r.y === ANIO - 1)) return;
+    const c = cats[r.categoria_paciente] = cats[r.categoria_paciente] || { a:Array(13).fill(0), b:Array(13).fill(0) };
+    (r.y === ANIO ? c.a : c.b)[r.m] += r.pacientes;
+  });
+  const filas = Object.keys(cats).sort().map(n => ({ n, a:promPeriodo(cats[n].a), b:promPeriodo(cats[n].b) }));
+  const ta = filas.reduce((s, f) => s + f.a, 0), tb = filas.reduce((s, f) => s + f.b, 0);
+  const row = (n, a, b, cls) => { const v = varPct(a, b); return `<tr${cls ? ' class="tot"' : ''}><td>${esc(n)}</td><td></td><td>${fN(a)}</td><td>${fN(b)}</td><td class="c-${b > 0 ? (a >= b ? 'bien' : a >= b * .97 ? 'atencion' : 'critico') : 'sindato'}">${fP(v, true)}</td></tr>`; };
+  $('tblPac').innerHTML = `<table class="t"><thead><tr><th>Programa</th><th></th><th>${ANIO}</th><th>${ANIO - 1}</th><th>Variación</th></tr></thead><tbody>` +
+    filas.map(f => row(f.n, f.a, f.b)).join('') + row('Total', ta, tb, true) + '</tbody></table>';
+}
+
+/* ---------- Carga de la aplicación tras el login ---------- */
+async function abrirApp(session){
+  show('appView');
+  $('userChip').textContent = session.user.email;
+  $('main').innerHTML = '<div id="loading"><span class="spin"></span>Cargando datos…</div>';
+  try {
+    D = await cargarDatos();
+  } catch (e) { pintarError(e); return; }
+  if (!D.pyg.length){
+    $('main').innerHTML = '<div class="errbox"><h3>Tu usuario no tiene regiones asignadas</h3><p>Ingresaste correctamente, pero no hay datos habilitados para tu correo. Pide al administrador que te asigne una región.</p></div>';
+    $('filtros').hidden = true; return;
+  }
+  SEDE_REG = {}; D.pyg.forEach(r => SEDE_REG[r.sede] = r.region);
+  const conReal = D.pyg.filter(r => r.ingresos_oper > 0);
+  ANIO = Math.max(...conReal.map(r => r.y));
+  LASTM = Math.max(...conReal.filter(r => r.y === ANIO).map(r => r.m));
+  S.reg = ''; S.sede = ''; S.modo = 'acum'; $('fModo').value = 'acum';
+  llenarFiltros(); render();
+}
+
+/* ---------- Eventos ---------- */
+$('fReg').onchange = e => { S.reg = e.target.value; llenarSedes(); render(); };
+$('fSede').onchange = e => { S.sede = e.target.value; render(); };
+$('fMes').onchange = e => { S.mes = +e.target.value; render(); };
+$('fModo').onchange = e => { S.modo = e.target.value; render(); };
+$('logoutBtn').onclick = async () => { await sb.auth.signOut(); };
+$('chgPw').onclick = () => { setMsg($('pwMsg')); $('pwForm').reset(); $('pwView').hidden = false; };
+$('pwCancel').onclick = () => { $('pwView').hidden = true; };
+
+$('loginForm').onsubmit = async ev => {
+  ev.preventDefault(); setMsg($('liMsg')); $('liBtn').disabled = true; $('liBtn').textContent = 'Ingresando…';
+  const { error } = await sb.auth.signInWithPassword({ email: $('liEmail').value.trim(), password: $('liPass').value });
+  $('liBtn').disabled = false; $('liBtn').textContent = 'Ingresar';
+  if (error) setMsg($('liMsg'), 'err', /invalid login/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message);
+};
+$('liForgot').onclick = async () => {
+  const em = $('liEmail').value.trim();
+  if (!em){ setMsg($('liMsg'), 'err', 'Escribe tu correo arriba y vuelve a pulsar este enlace.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+  setMsg($('liMsg'), error ? 'err' : 'ok', error ? 'No se pudo enviar el correo: ' + error.message : 'Si el correo está registrado, recibirás un enlace para crear una contraseña nueva.');
+};
+$('pwForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const a = $('pw1').value, b = $('pw2').value;
+  if (a !== b){ setMsg($('pwMsg'), 'err', 'Las contraseñas no coinciden.'); return; }
+  $('pwBtn').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('pwBtn').disabled = false;
+  if (error){ setMsg($('pwMsg'), 'err', error.message); return; }
+  setMsg($('pwMsg'), 'ok', 'Contraseña actualizada.');
+  setTimeout(() => { $('pwView').hidden = true; }, 1200);
+};
+
+/* ---------- Tema ---------- */
+function tema(t){ document.documentElement.setAttribute('data-theme', t); $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙'; try { localStorage.setItem('msr-tema', t); } catch (e) {} if (D && !$('appView').hidden) dibujar(); }
+$('themeBtn').onclick = () => tema(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+try { const t = localStorage.getItem('msr-tema'); if (t) tema(t); } catch (e) {}
+
+/* ---------- Sesión ---------- */
+let abierta = null;
+sb.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY'){ show('appView'); $('pwView').hidden = false; return; }
+  if (session){
+    if (abierta !== session.user.id){ abierta = session.user.id; setTimeout(() => abrirApp(session), 0); }
+  } else { abierta = null; D = null; show('loginView'); $('liPass').value = ''; }
+});
+sb.auth.getSession().then(({ data }) => { if (!data.session) show('loginView'); });
+</script>
+</body>
+</html>
