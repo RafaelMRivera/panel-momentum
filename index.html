@@ -543,7 +543,7 @@ main .ibcs-sub b.ibcs-med, main #pygTitle .ibcs-sub b.ibcs-med, .modal-box .moda
 
   /* Usuario en la esquina superior derecha; filtros en su propia fila */
   header.top .usuario{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
-  header.top .filtros{flex-basis:100%;}
+  header.top .filtros{flex-basis:100%; justify-content:flex-start;}
 </style>
 </head>
 <body>
@@ -608,6 +608,7 @@ main .ibcs-sub b.ibcs-med, main #pygTitle .ibcs-sub b.ibcs-med, .modal-box .moda
     <span id="userEmail" style="font-size:11.5px;font-weight:700;opacity:.95;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
     <button id="pwBtn" type="button" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">Contraseña</button>
     <button id="outBtn" type="button" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">Salir</button>
+    <button id="themeBtn">🌙</button>
   </div>
   <div class="filtros">
     <select id="fZona" aria-label="Región"><option value="">Todas las regiones</option></select>
@@ -618,7 +619,6 @@ main .ibcs-sub b.ibcs-med, main #pygTitle .ibcs-sub b.ibcs-med, .modal-box .moda
       <div class="mesPanel" id="mesPanel"></div>
     </div>
     <select id="fAno"><option>2026</option></select>
-    <button id="themeBtn">🌙</button>
   </div>
 </header>
 
