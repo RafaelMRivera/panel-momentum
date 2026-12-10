@@ -541,9 +541,28 @@ main .ibcs-sub b.ibcs-med, main #pygTitle .ibcs-sub b.ibcs-med, .modal-box .moda
   .errbox h3{margin-bottom:8px;} .errbox code{background:var(--neutro-bg); padding:1px 6px; border-radius:5px; font-size:12.5px;}
   .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:300; padding:20px;}
 
-  /* Usuario en la esquina superior derecha; filtros en su propia fila */
-  header.top .usuario{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
-  header.top .filtros{flex-basis:100%; justify-content:flex-start;}
+  /* Encabezado: marca grande a la izquierda; usuario y filtros a la derecha */
+  header.top{display:grid; grid-template-columns:auto 1fr; grid-template-areas:"marca usuario" "marca filtros"; column-gap:28px; row-gap:12px; align-items:center;}
+  header.top .brand{grid-area:marca; gap:18px;}
+  header.top .brand .logo{width:84px; height:84px; flex:none;}
+  body header.top .brand h1{font-size:34px !important; line-height:1.1;}
+  body header.top .brand span{font-size:15px !important; letter-spacing:.1em;}
+  header.top .usuario{grid-area:usuario; justify-self:end; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+  header.top .filtros{grid-area:filtros; justify-content:flex-end;}
+  @media (max-width:1500px){
+    header.top{grid-template-areas:"marca usuario" "filtros filtros";}
+    header.top .brand .logo{width:64px; height:64px;}
+    body header.top .brand h1{font-size:26px !important;}
+    body header.top .brand span{font-size:12.5px !important;}
+  }
+  @media (max-width:760px){
+    header.top{grid-template-columns:1fr; grid-template-areas:"marca" "usuario" "filtros";}
+    header.top .brand .logo{width:48px; height:48px;}
+    body header.top .brand h1{font-size:20px !important;}
+    body header.top .brand span{font-size:10.5px !important;}
+    header.top .filtros{justify-content:flex-start;}
+    header.top .usuario{justify-self:start; justify-content:flex-start;}
+  }
 </style>
 </head>
 <body>
